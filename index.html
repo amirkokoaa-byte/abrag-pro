@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>البصيرة الكونية - للأبراج والفلك</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Marked library for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.31.0",
+    "react": "https://aistudiocdn.com/react@^19.2.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
+    "react-markdown": "https://aistudiocdn.com/react-markdown@^10.1.0"
+  }
+}
+</script>
+
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&family=Cinzel:wght@400;700&display=swap');
+      
+      body {
+        font-family: 'Cairo', sans-serif;
+        background-color: #020617; /* Slate 950 */
+        color: #e2e8f0;
+        overflow-x: hidden;
+      }
+      
+      h1, h2, h3, h4, .font-serif {
+        font-family: 'Cairo', serif;
+      }
+
+      .stars {
+        background-image: radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                          radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                          radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                          radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)),
+                          radial-gradient(2px 2px at 130px 80px, #fff, rgba(0,0,0,0));
+        background-repeat: repeat;
+        background-size: 200px 200px;
+        animation: twinkle 4s infinite;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      @keyframes twinkle {
+        0% { opacity: 0.8; }
+        50% { opacity: 0.5; }
+        100% { opacity: 0.8; }
+      }
+      
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0f172a; 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #4f46e5; 
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #4338ca; 
+      }
+
+      /* Utility classes for loading state */
+      .loading-spinner {
+        border: 3px solid rgba(255,255,255,0.3);
+        border-radius: 50%;
+        border-top: 3px solid #ffffff;
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+      }
+      
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      .prose h1, .prose h2, .prose h3 {
+        color: inherit;
+        font-weight: 700;
+        margin-top: 1em;
+        margin-bottom: 0.5em;
+      }
+      .prose ul {
+        list-style-type: disc;
+        padding-right: 1.5em;
+        margin-bottom: 1em;
+      }
+      .prose p {
+        margin-bottom: 1em;
+        line-height: 1.7;
+      }
+      .prose strong {
+        color: inherit;
+        font-weight: bold;
+      }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+
+    <div class="stars"></div>
+
+    <!-- Header -->
+    <header className="w-full bg-slate-900/80 backdrop-blur-lg border-b border-indigo-500/30 sticky top-0 z-50 shadow-2xl">
+      <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center text-center md:text-right gap-4 relative z-10 bg-slate-900/80 backdrop-blur-lg border-b border-indigo-500/30">
+        <div class="flex items-center gap-3">
+          <div class="p-2 bg-indigo-600 rounded-full shadow-[0_0_15px_rgba(79,70,229,0.5)]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-yellow-400 font-serif tracking-wider">
+              البصيرة الكونية
+            </h1>
+            <p class="text-xs text-indigo-300 tracking-widest uppercase">علم التنجيم والأبراج</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center md:items-end">
+          <p id="current-date" class="text-indigo-200 text-sm font-medium"></p>
+          <p id="current-time" class="text-2xl font-light text-white font-mono" dir="ltr"></p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+            
+            <!-- Left Column: Tools -->
+            <div class="lg:col-span-1 space-y-8">
+                
+                <!-- Feature A: Discover Sign -->
+                <div class="bg-slate-900/50 border border-indigo-500/20 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
+                    <div class="flex items-center gap-2 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="text-amber-400 w-6 h-6" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M9 3v4"/><path d="M3 5h4"/><path d="M3 9h4"/></svg>
+                        <h2 class="text-xl font-bold text-indigo-100 font-serif">اكتشف برجك</h2>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-indigo-300 mb-1">تاريخ الميلاد</label>
+                            <input type="date" id="dob-input" class="w-full bg-slate-800 border border-indigo-500/30 text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none transition-all">
+                        </div>
+                        <button id="btn-discover" class="w-full bg-gradient-to-l from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold py-2 px-4 rounded-lg shadow-lg transform transition-all active:scale-95">
+                            اعرف برجي
+                        </button>
+                        <div id="discover-result" class="mt-6 text-center hidden">
+                            <p class="text-indigo-200 text-sm">برجك هو</p>
+                            <p id="discover-sign-text" class="text-4xl font-bold text-amber-400 font-serif mt-2 drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature E: Age Calculator -->
+                <div class="bg-slate-900/50 border border-indigo-500/20 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
+                    <div class="flex items-center gap-2 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="text-amber-400 w-6 h-6" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <h2 class="text-xl font-bold text-indigo-100 font-serif">حاسبة العمر</h2>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-indigo-300 mb-1">تاريخ الميلاد</label>
+                            <input type="date" id="age-input" class="w-full bg-slate-800 border border-indigo-500/30 text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none transition-all">
+                        </div>
+                        <button id="btn-calc-age" class="w-full bg-slate-700 hover:bg-slate-600 border border-indigo-500/30 text-white font-bold py-2 px-4 rounded-lg transition-all">
+                            احسب العمر
+                        </button>
+                        <div id="age-result" class="mt-4 grid grid-cols-3 gap-2 text-center bg-slate-800/50 rounded-lg p-3 hidden">
+                            <div>
+                                <p id="age-years" class="text-2xl font-bold text-white"></p>
+                                <p class="text-xs text-indigo-300">سنة</p>
+                            </div>
+                            <div class="border-x border-indigo-500/20">
+                                <p id="age-months" class="text-2xl font-bold text-white"></p>
+                                <p class="text-xs text-indigo-300">شهر</p>
+                            </div>
+                            <div>
+                                <p id="age-days" class="text-2xl font-bold text-white"></p>
+                                <p class="text-xs text-indigo-300">يوم</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quote -->
+                <div class="p-6 bg-gradient-to-bl from-indigo-900/50 to-purple-900/50 rounded-2xl border border-white/10 text-center">
+                    <h3 class="text-xl font-serif text-amber-200 mb-2">اقتباس صوفي</h3>
+                    <p class="italic text-indigo-200 text-sm">
+                      "النجوم تضيء الطريق فقط؛ لكنها لا تملي الرحلة."
+                    </p>
+                 </div>
+            </div>
+
+            <!-- Right Column: Content -->
+            <div class="lg:col-span-2 space-y-12">
+                
+                <!-- Feature D: Daily Horoscope -->
+                <section class="bg-slate-900/60 border border-amber-500/30 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 left-0 p-4 opacity-10 pointer-events-none transform -scale-x-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-32 h-32 text-amber-500" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white mb-6 font-serif border-b border-amber-500/30 pb-2 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="text-amber-400 w-6 h-6 fill-current" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        حظك اليوم
+                    </h2>
+                    <div class="flex flex-col md:flex-row gap-4 mb-6">
+                        <select id="horoscope-sign-select" class="flex-1 bg-slate-800 border border-amber-500/30 text-white rounded-lg px-4 py-3 focus:ring-2 focus:ring-amber-500 outline-none">
+                            <option value="">-- اختر برجك --</option>
+                        </select>
+                        <button id="btn-horoscope" class="bg-amber-600 hover:bg-amber-500 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-bold py-3 px-8 rounded-lg transition-all shadow-lg flex items-center justify-center min-w-[150px]">
+                            طالع الحظ
+                        </button>
+                    </div>
+                    <div id="horoscope-result" class="bg-amber-950/30 rounded-xl p-6 text-amber-100 prose prose-invert prose-amber max-w-none leading-relaxed hidden">
+                    </div>
+                </section>
+
+                <!-- Feature B: Zodiac Info -->
+                <section class="bg-slate-900/60 border border-indigo-500/30 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 left-0 p-4 opacity-10 pointer-events-none transform -scale-x-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-32 h-32 text-indigo-500" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white mb-6 font-serif border-b border-indigo-500/30 pb-2">
+                        معلومات مفصلة عن الأبراج
+                    </h2>
+                    <div class="flex flex-col md:flex-row gap-4 mb-6">
+                        <select id="info-sign-select" class="flex-1 bg-slate-800 border border-indigo-500/30 text-white rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option value="">-- اختر البرج --</option>
+                        </select>
+                        <button id="btn-info" class="bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-bold py-3 px-8 rounded-lg transition-all shadow-lg flex items-center justify-center min-w-[150px]">
+                            كشف الحقائق
+                        </button>
+                    </div>
+                    <div id="info-result" class="bg-black/30 rounded-xl p-6 text-indigo-100 prose prose-invert prose-indigo max-w-none leading-relaxed hidden">
+                    </div>
+                </section>
+
+                <!-- Feature C: Compatibility -->
+                <section class="bg-slate-900/60 border border-purple-500/30 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 left-0 p-4 opacity-10 pointer-events-none transform -scale-x-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-32 h-32 text-purple-500" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white mb-6 font-serif border-b border-purple-500/30 pb-2 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="text-purple-400 w-6 h-6 fill-current" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                        توافق الحب
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="text-xs text-purple-300 uppercase tracking-wider mb-1 block">الشريك الأول</label>
+                            <select id="comp-sign1" class="w-full bg-slate-800 border border-purple-500/30 text-white rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none">
+                                <option value="">اختر البرج</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs text-purple-300 uppercase tracking-wider mb-1 block">الشريك الثاني</label>
+                            <select id="comp-sign2" class="w-full bg-slate-800 border border-purple-500/30 text-white rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 outline-none">
+                                <option value="">اختر البرج</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="btn-comp" class="w-full bg-gradient-to-l from-purple-700 to-pink-600 hover:from-purple-600 hover:to-pink-500 disabled:from-slate-700 disabled:to-slate-700 disabled:cursor-not-allowed text-white font-bold py-3 px-8 rounded-lg transition-all shadow-lg flex items-center justify-center mb-6">
+                        تحليل الارتباط
+                    </button>
+                    <div id="comp-result" class="bg-black/30 rounded-xl p-6 text-purple-100 prose prose-invert prose-purple max-w-none leading-relaxed border-r-4 border-purple-500 hidden">
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full py-8 mt-12 bg-slate-950 border-t border-indigo-900/50 relative z-10">
+      <div class="max-w-7xl mx-auto px-4 text-center">
+        <p class="text-indigo-300 font-medium text-lg">
+          تم التطوير بواسطة المبرمج أمير لمعي
+        </p>
+        <p id="footer-year" class="text-slate-600 text-sm mt-2"></p>
+      </div>
+    </footer>
+
+    <!-- Logic -->
+    <script type="module">
+        import { GoogleGenAI } from "@google/genai";
+
+        // Constants and Types
+        const ZodiacSign = {
+            Aries: "Aries",
+            Taurus: "Taurus",
+            Gemini: "Gemini",
+            Cancer: "Cancer",
+            Leo: "Leo",
+            Virgo: "Virgo",
+            Libra: "Libra",
+            Scorpio: "Scorpio",
+            Sagittarius: "Sagittarius",
+            Capricorn: "Capricorn",
+            Aquarius: "Aquarius",
+            Pisces: "Pisces"
+        };
+
+        const zodiacInArabic = {
+            [ZodiacSign.Aries]: "الحمل",
+            [ZodiacSign.Taurus]: "الثور",
+            [ZodiacSign.Gemini]: "الجوزاء",
+            [ZodiacSign.Cancer]: "السرطان",
+            [ZodiacSign.Leo]: "الأسد",
+            [ZodiacSign.Virgo]: "العذراء",
+            [ZodiacSign.Libra]: "الميزان",
+            [ZodiacSign.Scorpio]: "العقرب",
+            [ZodiacSign.Sagittarius]: "القوس",
+            [ZodiacSign.Capricorn]: "الجدي",
+            [ZodiacSign.Aquarius]: "الدلو",
+            [ZodiacSign.Pisces]: "الحوت"
+        };
+
+        // Initialize API
+        // NOTE: process.env.API_KEY is handled by the execution environment.
+        const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+        const modelId = "gemini-2.5-flash";
+
+        // --- Utils ---
+        function calculateZodiacSign(dateString) {
+            if (!dateString) return null;
+            const date = new Date(dateString);
+            const day = date.getDate();
+            const month = date.getMonth() + 1;
+
+            if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return ZodiacSign.Aries;
+            if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return ZodiacSign.Taurus;
+            if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return ZodiacSign.Gemini;
+            if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return ZodiacSign.Cancer;
+            if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return ZodiacSign.Leo;
+            if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return ZodiacSign.Virgo;
+            if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return ZodiacSign.Libra;
+            if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return ZodiacSign.Scorpio;
+            if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return ZodiacSign.Sagittarius;
+            if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return ZodiacSign.Capricorn;
+            if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return ZodiacSign.Aquarius;
+            if ((month === 2 && day >= 19) || (month === 3 && day <= 20)) return ZodiacSign.Pisces;
+            return null;
+        }
+
+        function calculateAge(dateString) {
+            if (!dateString) return null;
+            const birthDate = new Date(dateString);
+            const today = new Date();
+            let years = today.getFullYear() - birthDate.getFullYear();
+            let months = today.getMonth() - birthDate.getMonth();
+            let days = today.getDate() - birthDate.getDate();
+
+            if (days < 0) {
+                months--;
+                const lastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+                days += lastMonth.getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            return { years, months, days };
+        }
+
+        // --- UI Updaters ---
+
+        // 1. Clock
+        function updateClock() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const timeStr = now.toLocaleTimeString('ar-EG');
+            document.getElementById('current-date').textContent = dateStr;
+            document.getElementById('current-time').textContent = timeStr;
+            document.getElementById('footer-year').textContent = `© ${now.getFullYear()} البصيرة الكونية. جميع النجوم متوافقة.`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Populate Selects
+        const selects = ['horoscope-sign-select', 'info-sign-select', 'comp-sign1', 'comp-sign2'];
+        selects.forEach(id => {
+            const el = document.getElementById(id);
+            Object.values(ZodiacSign).forEach(sign => {
+                const option = document.createElement('option');
+                option.value = sign;
+                option.textContent = zodiacInArabic[sign];
+                el.appendChild(option);
+            });
+        });
+
+        // 2. Discover Sign
+        document.getElementById('btn-discover').addEventListener('click', () => {
+            const date = document.getElementById('dob-input').value;
+            const resultEl = document.getElementById('discover-result');
+            const signText = document.getElementById('discover-sign-text');
+            
+            if (date) {
+                const sign = calculateZodiacSign(date);
+                if (sign) {
+                    signText.textContent = zodiacInArabic[sign];
+                    resultEl.classList.remove('hidden');
+                }
+            }
+        });
+
+        // 3. Age Calculator
+        document.getElementById('btn-calc-age').addEventListener('click', () => {
+            const date = document.getElementById('age-input').value;
+            const resultEl = document.getElementById('age-result');
+            if (date) {
+                const age = calculateAge(date);
+                document.getElementById('age-years').textContent = age.years;
+                document.getElementById('age-months').textContent = age.months;
+                document.getElementById('age-days').textContent = age.days;
+                resultEl.classList.remove('hidden');
+            }
+        });
+
+        // --- Gemini Service Handlers ---
+        
+        async function fetchGeminiContent(prompt, resultElementId, buttonId, defaultError) {
+            const btn = document.getElementById(buttonId);
+            const resultEl = document.getElementById(resultElementId);
+            const originalBtnText = btn.textContent;
+            
+            btn.innerHTML = '<span class="loading-spinner"></span>';
+            btn.disabled = true;
+            resultEl.classList.add('hidden');
+            resultEl.innerHTML = '';
+
+            try {
+                const response = await ai.models.generateContent({
+                    model: modelId,
+                    contents: prompt,
+                });
+                const text = response.text || defaultError;
+                // Use marked to parse markdown
+                resultEl.innerHTML = marked.parse(text);
+                resultEl.classList.remove('hidden');
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                resultEl.textContent = defaultError;
+                resultEl.classList.remove('hidden');
+            } finally {
+                btn.innerHTML = originalBtnText;
+                btn.disabled = false;
+            }
+        }
+
+        // 4. Daily Horoscope
+        document.getElementById('btn-horoscope').addEventListener('click', () => {
+            const sign = document.getElementById('horoscope-sign-select').value;
+            if (!sign) return;
+            
+            const arabicSign = zodiacInArabic[sign];
+            const today = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const prompt = `
+              اكتب توقعات ابراج يومية محددة لبرج ${arabicSign} لهذا اليوم، ${today}.
+              ركز على الفرص والحظ واليقظة.
+              قدم "نصيحة كونية لليوم" في النهاية.
+              اجعلها مشجعة ولكن واقعية.
+              اجعل الرد باللغة العربية بالكامل.
+            `;
+            
+            fetchGeminiContent(prompt, 'horoscope-result', 'btn-horoscope', "تعذر قراءة النجوم اليوم.");
+        });
+
+        // 5. Zodiac Info
+        document.getElementById('btn-info').addEventListener('click', () => {
+            const sign = document.getElementById('info-sign-select').value;
+            if (!sign) return;
+
+            const arabicSign = zodiacInArabic[sign];
+            const prompt = `
+              قدم ملفًا تعريفيًا فلكيًا شاملاً ومفصلاً لبرج ${arabicSign} (Zodiac sign: ${sign}).
+              قم بتضمين 3 أقسام مميزة:
+              1. سمات الشخصية العميقة (اكتب فقرة من 5 أسطر على الأقل)
+              2. المميزات (نقاط القوة)
+              3. العيوب (نقاط الضعف)
+              
+              لا تكن مختصرًا. يجب أن تكون النغمة صوفية ولكن ثاقبة.
+              قم بتنسيق الرد باستخدام عناوين Markdown.
+              اجعل الرد باللغة العربية بالكامل.
+            `;
+
+            fetchGeminiContent(prompt, 'info-result', 'btn-info', "تعذر جلب تفاصيل البرج.");
+        });
+
+        // 6. Compatibility
+        document.getElementById('btn-comp').addEventListener('click', () => {
+            const sign1 = document.getElementById('comp-sign1').value;
+            const sign2 = document.getElementById('comp-sign2').value;
+            if (!sign1 || !sign2) return;
+
+            const arabicSign1 = zodiacInArabic[sign1];
+            const arabicSign2 = zodiacInArabic[sign2];
+            
+            const prompt = `
+              أنشئ تقرير توافق علاقة مفصل بين برج ${arabicSign1} وبرج ${arabicSign2}.
+              حلل الاتصال بناءً على العناصر والأنماط والحكام الكوكبيين.
+              
+              يرجى تقديم إجابة مطولة (200 كلمة على الأقل) تغطي:
+              - الاتصال العاطفي
+              - أسلوب التواصل
+              - التحديات المحتملة
+              - شدة التوافق الكلي
+              
+              لا تستخدم نقاطًا نقطية للتحليل الرئيسي. اكتب بأسلوب سردي.
+              اجعل الرد باللغة العربية بالكامل.
+            `;
+
+            fetchGeminiContent(prompt, 'comp-result', 'btn-comp', "لا يمكن تحديد المحاذاة الكونية الآن.");
+        });
+
+    </script>
+</body>
+</html>
